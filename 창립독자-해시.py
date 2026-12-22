@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """창립 독자 해시 체인 장부 도구.
 
-각 기록의 해시 = SHA-256("번호|닉네임|플랫폼|날짜|이전해시")
+각 기록의 해시 = SHA-256("번호|닉네임|플랫폼|날짜|소개자|이전해시") (제네시스 제외)
 중간 기록을 바꾸면 그 기록과 이후 모든 기록의 해시가 깨져 위조가 드러난다.
 
 사용법:
   python3 창립독자-해시.py init                  # 제네시스 블록 3개(한국/일본/영어권) 생성·기록
-  python3 창립독자-해시.py add 한국 닉네임 플랫폼 2026-12-23   # 기록 추가, 해시 자동 계산
+  python3 창립독자-해시.py add 한국 닉네임 플랫폼 2026-12-23 [소개자닉네임]   # 소개자 없으면 준니파파 아래
   python3 창립독자-해시.py add 일본 닉네임 카쿠요무 2026-12-23
   python3 창립독자-해시.py add 영어 닉네임 로열로드 2026-12-23
   python3 창립독자-해시.py verify                # 전체 체인 검증
@@ -34,8 +34,8 @@ SECTIONS = {
 }
 
 
-def record_hash(number: int, nickname: str, platform: str, date: str, prev_hash: str) -> str:
-    canonical = f"{number}|{nickname}|{platform}|{date}|{prev_hash}"
+def record_hash(number: int, nickname: str, platform: str, date: str, prev_hash: str, introducer: str = "") -> str:
+    canonical = f"{number}|{nickname}|{platform}|{date}|{prev_hash}" if number == 0 else f"{number}|{nickname}|{platform}|{date}|{introducer}|{prev_hash}"
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
@@ -137,7 +137,7 @@ def cmd_init():
     save(head, data, order)
 
 
-def cmd_add(section: str, nickname: str, platform: str, date: str):
+def cmd_add(section: str, nickname: str, platform: str, date: str, introducer: str = "준니파파"):
     if section not in SECTIONS:
         sys.exit(f"섹션은 한국/일본/영어 중 하나여야 합니다: {section}")
     if "|" in nickname or "|" in platform:
@@ -150,10 +150,10 @@ def cmd_add(section: str, nickname: str, platform: str, date: str):
         sys.exit(f"이미 기록된 닉네임입니다: {nickname}")
     prev = rows[-1]
     number = prev["number"] + 1
-    h = record_hash(number, nickname, platform, date, prev["hash"])
+    h = record_hash(number, nickname, platform, date, prev["hash"], introducer)
     rows.append(
         {"number": number, "nickname": nickname, "platform": platform,
-         "date": date, "hash": h, "note": ""}
+         "date": date, "hash": h, "note": f"소개:{introducer}"}
     )
     save(head, data, order)
     print(f"{section} 창립 독자 {number}번 {nickname} 기록 완료")
@@ -168,7 +168,8 @@ def cmd_verify():
         rows = data[name]["rows"]
         prev_hash = ZERO_HASH
         for idx, r in enumerate(rows):
-            expected = record_hash(r["number"], r["nickname"], r["platform"], r["date"], prev_hash)
+            intro = r["note"][3:] if r["note"].startswith("소개:") else ""
+            expected = record_hash(r["number"], r["nickname"], r["platform"], r["date"], prev_hash, intro)
             if r["number"] != idx:
                 print(f"[{name}] 번호 불일치: {idx}번째 행 번호가 {r['number']}")
                 ok = False
@@ -199,8 +200,8 @@ if __name__ == "__main__":
     cmd = args[0]
     if cmd == "init":
         cmd_init()
-    elif cmd == "add" and len(args) == 5:
-        cmd_add(args[1], args[2], args[3], args[4])
+    elif cmd == "add" and len(args) in (5, 6):
+        cmd_add(*args[1:])
     elif cmd == "verify":
         cmd_verify()
     elif cmd == "latest":
