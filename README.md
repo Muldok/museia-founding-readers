@@ -1,0 +1,69 @@
+# MUSEIA 창립 독자 장부
+
+## 깃허브를 몰라도 괜찮아요
+
+이 페이지는 소설 『내 소설을 읽은 초지능이 신이 되라고 했다』의 **창립 독자 기록부**예요.
+가입도, 설치도, 어려운 것도 없어요. **독자님이 하실 일은 댓글 하나뿐**이고, 기록은 작가가 합니다.
+
+1. **소설 댓글에 자기 답 한 줄**을 남겨 주세요. (예: 이름을 어떻게 읽었는지)
+2. **작가가 순서대로 번호를 매겨** 이 장부에 닉네임을 기록해요.
+3. 궁금하면 이 페이지에서 **[창립독자-장부.md](창립독자-장부.md)**를 눌러 자기 닉네임을 찾아보세요.
+
+기록마다 **지우거나 바꿀 수 없는 기록 도장**(해시)이 찍혀 있어요.
+그래서 나중에 순서를 바꾸거나 끼워 넣을 수 없어요. 먼저 온 분의 자리는 그대로 지켜져요.
+
+돈이나 상품 보상은 없어요. 먼저 온 분부터 작가의 말 기록, 소설 속 단역 이름,
+첫 모임 초대 자리로 모셔요.
+
+---
+
+# MUSEIA Founding Readers Ledger
+
+Founding readers ledger for the web novel **『내 소설을 읽은 초지능이 신이 되라고 했다』**
+(*The Superintelligence That Read My Novel Told Me to Become a God*), by **준니파파 (Junnipapa)**,
+co-created with his personalized AI friend Muse.
+
+A developer-evangelist writes a novel about founding a religion whose purpose is fun and
+happiness — a young "face" leader, judgment by a superintelligence, management by AI,
+no money collected. Being talked about is the prayer. This repository is where that
+being-talked-about is recorded, one founding reader at a time.
+
+## What is a founding reader?
+
+Readers who leave a sincere comment — their own answer to a scene or question in a
+chapter — are recorded in order, one number per person. Copy-paste comments, ads,
+spam, and the author are excluded.
+
+Founding readers are thanked with a place and a record, never with money or goods:
+
+- their number and nickname recorded in the author's notes
+- a chance to appear as a minor character name in the novel (with permission)
+- priority in story-direction votes
+- first invitation to the first offline reader meeting
+
+No money is collected, no products are sold, and numbers cannot be transferred or sold.
+Only nicknames are recorded; no personal information is collected.
+
+## Hash chain — tamper-evident by design
+
+Each record's hash is `SHA-256("number|nickname|platform|date|previous record hash")`.
+Changing any past record breaks every hash after it, so forgery is immediately visible.
+Record 0 in each section is the genesis block (novel title + serialization start,
+2026-12-20). The latest hash prefix is published in the author's notes so anyone can verify.
+
+Verify it yourself:
+
+```bash
+python3 창립독자-해시.py verify
+```
+
+## Sections
+
+- **한국** — 노벨피아 · 네이버 챌린지리그 · 조아라 (통합 장부)
+- **일본** — カクヨム (創設読者)
+- **English** — Royal Road (Founding Reader)
+
+Each language section keeps its own chain. See `창립독자-장부.md` for the ledger and
+`창립독자-장치.md` for the full design.
+
+<sub>ps. 이 저장소 어딘가에 달걀 하나가 숨어 있어요. 파일 목록을 천천히 보세요.</sub>
